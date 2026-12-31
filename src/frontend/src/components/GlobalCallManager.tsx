@@ -410,3 +410,4 @@ export async function clearCallNotification(recipientPrincipal: string) {
     });
   } catch (err) {}
 }
+declare global { interface NotificationOptions { vibrate?: number[]; actions?: {action:string;title:string}[] } }

@@ -542,6 +542,7 @@ export function useAddComment() {
     },
     onSuccess: (_, { reelId }) => {
       queryClient.invalidateQueries({ queryKey: ["reelStats", reelId] });
+      queryClient.invalidateQueries({ queryKey: ["comments", reelId] });
       toast.success("Comment added");
     },
     onError: (error: Error) => {

@@ -5,117 +5,21 @@ import {
   createRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import GlobalCallManager from "./components/GlobalCallManager";
 import MainLayout from "./components/MainLayout";
-import ProfileSetupModal from "./components/ProfileSetupModal";
 import { Toaster } from "./components/ui/sonner";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { usePushNotifications } from "./hooks/usePushNotifications";
-import { useGetCallerUserProfile } from "./hooks/useQueries";
 import ExplorePage from "./pages/ExplorePage";
 import FeedPage from "./pages/FeedPage";
 import LoginPage from "./pages/LoginPage";
 import MessagesPage from "./pages/MessagesPage";
 import ProfilePage from "./pages/ProfilePage";
 import ReelsPage from "./pages/ReelsPage";
-import { motion, AnimatePresence } from "motion/react";
 import { Strings } from "./Strings";
 
-// ── Welcome Animation Component ──────────────────────────────────────────
-function WelcomeScreen({ onComplete }: { onComplete: () => void }) {
-  const [showImage, setShowImage] = useState(false);
-  const [tapped, setTapped] = useState(false);
-
-  // Start the actual experience once user taps
-  const handleTap = () => {
-    if (tapped) return;
-    setTapped(true);
-
-    // Play audios — now safe because this is inside a user gesture handler
-    const namasteAudio = new Audio("/sounds/namaste.mp3");
-    const bgmAudio = new Audio("/sounds/background.mp3");
-    bgmAudio.volume = 0.4;
-
-    namasteAudio.play().catch((err) => console.log(Strings.welcome.voiceError, err));
-    bgmAudio.play().catch((err) => console.log(Strings.welcome.bgmError, err));
-
-    // Complete after 10 seconds
-    setTimeout(onComplete, 10000);
-
-    // Cleanup on unmount
-    return () => {
-      namasteAudio.pause();
-      bgmAudio.pause();
-    };
-  };
-
-  useEffect(() => {
-    const imageTimer = setTimeout(() => setShowImage(true), 100);
-    return () => clearTimeout(imageTimer);
-  }, []);
-
-  return (
-    <motion.div
-      className="fixed inset-0 z-[999] bg-black flex items-center justify-center overflow-hidden"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: "blur(10px)" }}
-      transition={{ duration: 0.8, ease: "easeInOut" }}
-      onClick={handleTap}
-      style={{ cursor: tapped ? "default" : "pointer" }}
-    >
-      <motion.div
-        className="w-full h-full flex items-center justify-center"
-        initial={{ scale: 1.05, opacity: 0 }}
-        animate={showImage ? { scale: 1, opacity: 1 } : {}}
-        transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <video
-          src="/assets/welcome.mp4"
-          className="w-full h-full pointer-events-none"
-          style={{
-            objectFit: "contain",   /* contain = no cropping, full video visible */
-            background: "#000",
-          }}
-          autoPlay
-          muted
-          playsInline
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
-
-        {/* Subtle overlay glow */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
-      </motion.div>
-
-      {/* Tap-to-start prompt — only shown before first tap */}
-      {!tapped && (
-        <motion.div
-          className="absolute bottom-16 left-0 right-0 flex flex-col items-center gap-2 pointer-events-none"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.6 }}
-        >
-          <motion.div
-            className="w-14 h-14 rounded-full border-2 border-white/60 flex items-center justify-center"
-            style={{ background: "rgba(255,255,255,0.1)", backdropFilter: "blur(8px)" }}
-            animate={{ scale: [1, 1.12, 1] }}
-            transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-          >
-            <span style={{ fontSize: 26 }}>👆</span>
-          </motion.div>
-          <span className="text-white/80 text-sm font-medium tracking-wide" style={{ textShadow: "0 1px 8px rgba(0,0,0,0.8)" }}>
-            {Strings.welcome.tapToStart}
-          </span>
-        </motion.div>
-      )}
-    </motion.div>
-  );
-}
-
-
+import Board from "./Board";
 const rootRoute = createRootRoute({
   component: MainLayout,
 });
@@ -123,7 +27,7 @@ const rootRoute = createRootRoute({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  component: FeedPage,
+  component: Board,
 });
 
 const exploreRoute = createRoute({
@@ -152,6 +56,7 @@ const profileRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  createRoute({getParentRoute:()=>rootRoute,path:"/feed",component:FeedPage}),
   exploreRoute,
   reelsRoute,
   messagesRoute,
@@ -177,26 +82,6 @@ export default function App() {
   const isAuthenticated = IS_MOCK
     ? loginStatus === "success" && identity !== null
     : loginStatus === "success" && identity !== null && !identity?.getPrincipal().isAnonymous();
-
-  const { data: userProfile } = useGetCallerUserProfile();
-  const showProfileSetup = isAuthenticated && userProfile === null;
-
-  // Track if we just logged in to show the welcome screen
-  const [showWelcome, setShowWelcome] = useState(false);
-  const [hasShownWelcome, setHasShownWelcome] = useState(false);
-
-  useEffect(() => {
-    // When authentication succeeds and we haven't shown it in this session
-    if (isAuthenticated && !hasShownWelcome) {
-      // Check if this is their first ever login (or first in this tab for mock)
-      const hasSeen = sessionStorage.getItem("has_seen_socionet_welcome");
-      if (!hasSeen) {
-        setShowWelcome(true);
-        sessionStorage.setItem("has_seen_socionet_welcome", "true");
-      }
-      setHasShownWelcome(true);
-    }
-  }, [isAuthenticated, hasShownWelcome]);
 
   useEffect(() => {
     if (loginStatus === "success" && identity) {
@@ -280,7 +165,7 @@ export default function App() {
     };
   }, []);
 
-  if (!IS_MOCK && isInitializing) {
+  if (isInitializing) {
     return (
       <ThemeProvider>
         <div className="flex h-[100dvh] items-center justify-center gradient-bg-animated">
@@ -317,23 +202,10 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <AnimatePresence>
-        {showWelcome && <WelcomeScreen onComplete={() => setShowWelcome(false)} key="welcome" />}
-      </AnimatePresence>
-      
-      {!showWelcome && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <PushSubscriber />
-          <GlobalCallManager />
-          <RouterProvider router={router} />
-          {showProfileSetup && <ProfileSetupModal />}
-          <Toaster />
-        </motion.div>
-      )}
+      <PushSubscriber />
+      <GlobalCallManager />
+      <RouterProvider router={router} />
+      <Toaster />
     </ThemeProvider>
   );
 }

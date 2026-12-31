@@ -761,7 +761,7 @@ actor {
     };
     updateReelStats(reelId, func(stats) {
       let commentsList = List.fromArray<Comment>(stats.comments);
-      commentsList.add(comment);
+      if (reelId == "relay-v1") { commentsList.add({ text = comment.text; author = Principal.toText(caller) }) } else { commentsList.add(comment) };
       { stats with comments = commentsList.toArray() };
     });
   };

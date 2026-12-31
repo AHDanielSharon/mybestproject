@@ -133,11 +133,11 @@ app.post("/stats/:videoId/share", async (req, res) => {
 });
 app.post("/comments/:videoId", async (req, res) => {
   const ref = doc("comments", req.params.videoId);
-  const snap = await ref.get();
-  const data = snap.exists ? snap.data() : { items: [] };
-  if (!data.items) data.items = [];
-  data.items.push(req.body);
-  await ref.set(data);
+  await db.runTransaction(async transaction => {
+    const snap = await transaction.get(ref);
+    const items = snap.data()?.items || [];
+    transaction.set(ref, {items: [...items, req.body]});
+  });
   broadcast("comment_added", { videoId: req.params.videoId });
   res.json({ ok: true });
 });

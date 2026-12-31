@@ -8,7 +8,8 @@ import {
 import { Clapperboard, Home, MessageCircle, Search, ShieldCheck, User } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
-import GlobalCallManager from "./GlobalCallManager";
+import ProfileSetupModal from "./ProfileSetupModal";
+import {useGetCallerUserProfile} from "../hooks/useQueries";
 import InstallPWA from "./InstallPWA";
 import MobileNavbar from "./MobileNavbar";
 import NotificationBadge from "./NotificationBadge";
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
 const SPRING = { type: "spring" as const, stiffness: 320, damping: 26, mass: 0.8 };
 
 export default function MainLayout() {
+  const {data:profile}=useGetCallerUserProfile();
   const navigate = useNavigate();
   const routerState = useRouterState();
   const currentPath = routerState.location.pathname;
@@ -44,6 +46,7 @@ export default function MainLayout() {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  if(currentPath==="/") return <Outlet/>;
   return (
     <div
       className="flex gradient-bg-animated gpu-layer"
@@ -213,8 +216,7 @@ export default function MainLayout() {
       {/* ═══ MOBILE BOTTOM NAV ═══ */}
       <MobileNavbar />
 
-      {/* ═══ GLOBAL CALL MANAGER — handles incoming calls on ANY page ═══ */}
-      <GlobalCallManager />
+      {profile === null && <ProfileSetupModal />}
 
 
 

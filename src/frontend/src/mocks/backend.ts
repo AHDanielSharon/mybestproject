@@ -1,12 +1,12 @@
 import type { backendInterface } from "../backend";
 
 // ── Shared API endpoint ────────────────────────────────────────────────────
-// Reads from env var injected at build time; falls back to localhost for dev.
+// Reads from env var injected at build time; falls back to the same-origin API proxy.
 // The Cloudflare tunnel URL is set via VITE_API_URL env var during build.
 const API_BASE: string =
   (import.meta as any).env?.VITE_API_URL ||
   (typeof window !== "undefined" && (window as any).__SOCIONET_API_URL) ||
-  "http://localhost:4000";
+  "/api";
 
 // ── Per-browser identity ───────────────────────────────────────────────────
 const getMyPrincipalStr = (): string => {
@@ -33,7 +33,8 @@ const api = {
           "ngrok-skip-browser-warning": "true"
         }
       });
-      return r.json();
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json();
     } catch (e) {
       console.error(`[SOCIONET] API GET ${path} failed:`, e);
       return null;
@@ -50,7 +51,8 @@ const api = {
         },
         body: JSON.stringify(body),
       });
-      return r.json();
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json();
     } catch (e) {
       console.error(`[SOCIONET] API POST ${path} failed:`, e);
       return null;
@@ -65,7 +67,8 @@ const api = {
           "ngrok-skip-browser-warning": "true"
         }
       });
-      return r.json();
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.json();
     } catch (e) {
       console.error(`[SOCIONET] API DELETE ${path} failed:`, e);
       return null;
@@ -78,7 +81,7 @@ let ws: WebSocket | null = null;
 const listeners: Record<string, Set<(data?: any) => void>> = {};
 
 function getWs() {
-  if (ws && ws.readyState === WebSocket.OPEN) return ws;
+  if (ws && ws.readyState <= WebSocket.OPEN) return ws;
   // Build WebSocket URL correctly whether API_BASE is absolute (http://...) or relative (/api)
   let wsUrl: string;
   if (API_BASE.startsWith('http://') || API_BASE.startsWith('https://')) {
@@ -348,9 +351,10 @@ export const mockBackend = {
   dislikeReel: async (id: string) => { await api.post(`/stats/${id}/dislike`, { userId: MY_PRINCIPAL_STR }); },
   incrementViews: async (id: string) => { await api.post(`/stats/${id}/view`, {}); },
   shareReel: async (id: string) => { await api.post(`/stats/${id}/share`, {}); },
-  addComment: async (id: string, comment: any) => { await api.post(`/comments/${id}`, { ...comment, authorText: MY_PRINCIPAL_STR }); },
+  addComment: async (id: string, comment: any) => { if (!(await api.post(`/comments/${id}`, { ...comment, author: id==="relay-v1" ? MY_PRINCIPAL_STR : comment.author, authorText: MY_PRINCIPAL_STR }))?.ok) throw new Error("Comment could not be saved"); },
   getAllComments: async (id: string) => {
     const s = await api.get(`/stats/${id}`);
+    if (!s) throw new Error("Board unavailable");
     return s.comments || [];
   },
   searchVideos: async (term: string) => {

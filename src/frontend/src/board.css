@@ -1,0 +1,437 @@
+.relay {
+  --ink: #152e29;
+  --lime: #d4fa78;
+  background: #f6f7f2;
+  color: var(--ink);
+  min-height: 100dvh;
+  font: 500 15px / 1.45 Inter, Arial, sans-serif;
+  display: grid;
+  grid-template-columns: 225px 1fr;
+  overflow-wrap: anywhere;
+}
+.relay :is(button, a, span, header, article, .word, header label) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.relay svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  stroke-width: 1.8;
+}
+.relay :is(button, a, select) {
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+  border-radius: 12px;
+  padding: 12px 15px;
+  color: inherit;
+  font-weight: 600;
+}
+.relay :is(button, a):hover {
+  background: #dae6dd;
+  transform: translateY(-2px);
+}
+.relay button:disabled {
+  opacity: 0.55;
+}
+.relay aside {
+  background: #102e28;
+  color: #d2dfd9;
+  padding: 22px 17px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+}
+.relay aside :is(button, a) {
+  width: 100%;
+  margin: 4px 0;
+  gap: 15px;
+}
+.relay aside :is(button, a):hover {
+  background: #29453d;
+}
+.relay .word {
+  color: white;
+  font-size: 26px;
+  letter-spacing: -1.3px;
+  font-weight: 750;
+}
+.relay .word svg {
+  color: var(--lime);
+  width: 32px;
+  height: 32px;
+}
+.relay small,
+.relay section b,
+.relay dialog b {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+}
+.relay small {
+  margin: 38px 15px 14px;
+  color: #9eb8ac;
+}
+.relay aside .chosen,
+.relay .primary {
+  background: var(--lime);
+  color: #142c25;
+}
+.relay main {
+  padding: 0 clamp(22px, 4vw, 72px);
+  width: 100%;
+  min-width: 0;
+  max-width: 1500px;
+  margin: auto;
+  margin-top: 0;
+}
+.relay header,
+.relay article {
+  justify-content: space-between;
+  margin: 24px 0;
+}
+.relay header label {
+  background: white;
+  border: 1px solid #dde2db;
+  border-radius: 14px;
+  padding: 11px 17px;
+  width: min(440px, 60%);
+  color: #53655b;
+}
+.relay input {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+.relay header .primary,
+.relay dialog .primary {
+  background: var(--ink);
+  color: white;
+}
+.relay section {
+  border-radius: 26px;
+  overflow: hidden;
+  position: relative;
+  background: #18312c;
+  color: white;
+}
+.relay section img,
+.relay section:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 56%;
+}
+.relay section img {
+  animation: pan 18s ease-in-out infinite alternate;
+}
+.relay section:after {
+  content: "";
+  background: linear-gradient(90deg, #082522f7, #092b28a8 42%, transparent 90%);
+}
+.relay section div {
+  position: relative;
+  z-index: 1;
+  padding: clamp(26px, 3.2vw, 54px);
+  animation: rise .6s ease-out;
+}
+.relay section b {
+  color: var(--lime);
+}
+.relay h1 {
+  font-size: clamp(40px, 4.3vw, 70px);
+  line-height: 1;
+  letter-spacing: -.055em;
+  font-weight: 650;
+  max-width: 8em;
+  margin: 21px 0 15px;
+}
+.relay section p {
+  max-width: 365px;
+  color: #eef4ef;
+  margin-bottom: 23px;
+  font-size: 16px;
+}
+.relay h2 {
+  font-size: clamp(23px, 2.2vw, 34px);
+  letter-spacing: -.045em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.relay select {
+  border: 1px solid #d3dcd6;
+  background: white;
+  padding: 9px;
+  font-size: 14px;
+}
+.relay .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.relay .project {
+  position: relative;
+  background: white;
+  border: 1px solid #e0e5dd;
+  border-radius: 20px;
+  overflow: hidden;
+  animation: rise .55s backwards;
+  box-shadow: 0 5px 18px #152e2906;
+}
+.relay .project:nth-child(2) {
+  animation-delay: .1s;
+}
+.relay .project:nth-child(3) {
+  animation-delay: .2s;
+}
+.relay .project > button:first-child {
+  display: block;
+  text-align: left;
+  padding: 0;
+  width: 100%;
+  background: white;
+  transform: none;
+  overflow: hidden;
+}
+.relay .project img {
+  width: 100%;
+  height: clamp(155px, 13vw, 225px);
+  object-fit: cover;
+  transition: transform .55s;
+}
+.relay .project:hover img {
+  transform: scale(1.05);
+}
+.relay .project b,
+.relay .save {
+  position: absolute;
+  top: 14px;
+  background: white;
+  border-radius: 30px;
+  font-size: 12px;
+  padding: 6px 12px;
+  left: 14px;
+}
+.relay .save {
+  left: auto;
+  right: 14px;
+  padding: 9px;
+}
+.relay .project div {
+  padding: 20px;
+}
+.relay span {
+  color: #60756c;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 5px;
+}
+.relay span svg {
+  width: 16px;
+}
+.relay h3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.18;
+  margin: 10px 0;
+  min-height: 2.36em;
+}
+.relay progress {
+  width: 100%;
+  height: 6px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 10px 0;
+  background: #eef2ed;
+}
+.relay progress::-webkit-progress-bar {
+  background: #eef2ed;
+}
+.relay progress::-webkit-progress-value {
+  background: #37926d;
+}
+.relay strong {
+  margin-left: auto;
+  color: #237554;
+}
+.relay footer {
+  padding: 32px 0;
+  color: #586961;
+  font-size: 13px;
+}
+.relay dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 22px;
+  padding: 32px;
+  width: min(92vw, 520px);
+  background: #fff;
+  color: var(--ink);
+  max-height: 90dvh;
+}
+.relay dialog[open] {
+  animation: rise .28s;
+}
+.relay dialog::backdrop {
+  background: #09201ebb;
+  backdrop-filter: blur(5px);
+}
+.relay dialog .close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+}
+.relay dialog :is(b, h2) {
+  margin: 8px 28px 14px 0;
+}
+.relay dialog :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  border: 1px solid #cdd8d3;
+  border-radius: 9px;
+  margin: 5px 0 14px;
+  padding: 10px;
+}
+.relay dialog p {
+  margin: 12px 0;
+  color: #53655b;
+}
+.relay dialog article {
+  border-bottom: 1px solid #ddd;
+  padding: 10px 0;
+  margin: 0;
+  gap: 5px;
+}
+.relay dialog article button {
+  background: #e7f4df;
+  padding: 8px;
+  font-size: 13px;
+}
+.relay dialog h3 {
+  min-height: 0;
+  margin-top: 24px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes pan {
+  to {
+    transform: scale(1.09);
+  }
+}
+@media (max-width: 1050px) {
+  .relay {
+    display: block;
+  }
+  .relay aside {
+    display: flex;
+    height: auto;
+    align-items: center;
+    position: static;
+    padding: 6px 14px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .relay aside small {
+    display: none;
+  }
+  .relay aside :is(button, a) {
+    width: auto;
+    gap: 6px;
+    padding: 9px;
+    font-size: 14px;
+  }
+  .relay aside .word {
+    font-size: 20px;
+  }
+}
+@media (max-width: 760px) {
+  .relay main {
+    padding: 0 15px;
+  }
+  .relay header {
+    margin: 15px 0;
+    font-size: 13px;
+  }
+  .relay header label {
+    padding: 10px;
+    width: 55%;
+  }
+  .relay header button {
+    padding: 10px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .relay .cards {
+    grid-template-columns: 1fr;
+  }
+  .relay .project img {
+    height: 200px;
+  }
+  .relay section:after {
+    background: #08252288;
+  }
+  .relay section b {
+    font-size: 10px;
+  }
+  .relay h3 {
+    min-height: 0;
+  }
+  .relay dialog {
+    padding: 23px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .relay * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.relay {
+  color-scheme: light;
+}
+.relay h2,
+.relay h3,
+.relay dialog label,
+.relay input,
+.relay textarea {
+  color: #152e29 !important;
+}
+.relay input,
+.relay textarea {
+  background: white !important;
+}
+.relay input::placeholder {
+  color: #60756c !important;
+}
+.relay aside .mobileMenu {
+  display: none;
+}
+@media (max-width: 1050px) {
+  .relay aside {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .relay aside .mobileMenu {
+    display: flex;
+  }
+  .relay aside :is(a, button):not(.word, .mobileMenu) {
+    display: none;
+  }
+  .relay aside.expanded :is(a, button):not(.word, .mobileMenu) {
+    display: flex;
+    width: 48%;
+  }
+}
+html:has(.relay) { scrollbar-gutter: auto; }

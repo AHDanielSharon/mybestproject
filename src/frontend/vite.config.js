@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: env.VITE_USE_MOCK === "true" ? "http://127.0.0.1:4000" : "http://127.0.0.1:4943",
           changeOrigin: true,
+          ws: true,
           rewrite: (path) => env.VITE_USE_MOCK === "true" ? path.replace(/^\/api/, "") : path,
         },
       },
